@@ -8,7 +8,7 @@ MusiCorpus is a set of guidelines for structuring an OMR dataset. This repositor
 This is a list of datasets that follow the MusiCorpus format:
 
 - `pending` **MUSCIMA++ 3.0**
-- `pending` **CollabScore** ([build yourself](docs/exporting-collabscore-dataset.md)), page-level evaluation benchmark, all pages in the test split.
+- `2026-12-07` **CollabScore** ([build yourself](docs/exporting-collabscore-dataset.md)), page-level evaluation benchmark, all pages in the test split.
 - `2026-08-03` **OLiMPiC 1.0** ([build yourself](docs/exporting-olimpic-dataset.md)), contains additional staff-level subdivisions.
 - `2026-04-30` **MusiCorpus 1.0** ([download](http://hdl.handle.net/20.500.12800/1-6147), [arxiv](https://arxiv.org/abs/2605.18436)), contains [**Dolores 1.0**](https://pages.cvc.uab.es/musicscores/loladocs/index.html) and [**OmniOMR 1.0**](https://ufal.mff.cuni.cz/grants/omniomr) datasets.
 
