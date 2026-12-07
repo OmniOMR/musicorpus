@@ -96,6 +96,9 @@ jobs:
               "musicorpus/exporters/olimpic/assets/musicorpus.synthetic.json",
               "musicorpus/exporters/olimpic/assets/README.scanned.md",
               "musicorpus/exporters/olimpic/assets/README.synthetic.md",
+              "musicorpus/exporters/collabscore/assets/musicorpus.json",
+              "musicorpus/exporters/collabscore/assets/README.md",
+              "musicorpus/exporters/collabscore/assets/pages.json",
           ]
           missing = [name for name in required if name not in names]
           if missing:
