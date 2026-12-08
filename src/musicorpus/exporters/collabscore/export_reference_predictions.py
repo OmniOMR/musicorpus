@@ -172,7 +172,7 @@ def locate_predicted_pages(musicxml_root: ET.Element, score: InputScore) -> list
     dmos_pages = json.loads(score.dmos_json_path.read_text("utf-8"))["pages"]
     # Page urls end in `/f2`, the canvas. A few systems of the raw output
     # have no measures and a region of no width — on the pages `f11` and
-    # `f14` of `C449_0` — and leave nothing in the MusicXML file, so they
+    # `f14` of `C449_0`, a score left out — and leave nothing in the MusicXML file, so they
     # are not counted.
     recognised = [
         (

@@ -54,6 +54,7 @@ compared with the layout the authors later corrected by hand.
 SCORES_LEFT_OUT: dict[str, str] = {
     "C437_0": "the transcription lacks the piano accompaniment (added later, 9a4c804)",
     "C438_0": "the transcription lacks the piano accompaniment (added later, f9aa3ed)",
+    "C449_0": "the tenors have an octave clef the edition does not print (fixed later, 1417aa6)",
 }
 """Scores that have a transcription, and are not exported, and why.
 
@@ -63,6 +64,12 @@ paper evaluated against them as they are (its element counts are those of the
 voices alone), but a page-level transcription missing a third of what the
 image shows would penalise a model for transcribing what is printed. Leaving
 them out is the fairer way to be comparable with the paper.
+
+`C449_0` has the two tenor parts under a treble clef an octave down, which
+the edition prints without the 8, and every one of their notes an octave below
+what the image shows. A model that reads the page as printed is charged twice
+for half the notes, about 80 % against the 14 % the paper reports. The
+authors fixed it later.
 """
 
 
