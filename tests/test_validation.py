@@ -13,6 +13,7 @@ These need the `validation` extra. The base install has no mung, no
 pycocotools and no lmx, and cannot run the validator at all.
 """
 
+import json
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -282,6 +283,22 @@ def test_a_broken_metadata_file_is_reported(dataset: Path) -> None:
 
     assert errors.count > 0
     assert "notation" in messages(errors)
+
+
+def test_unspecified_notation_fields_may_be_null(dataset: Path) -> None:
+    """The specification says each of these "should be null if not
+    specified", which a dataset nobody has judged the pages of relies on."""
+    fields = ("notation", "production", "notation_complexity", "clarity", "systems")
+
+    def null_the_notation_fields(d: Path) -> None:
+        path = d / "page-one/metadata.json"
+        data = json.loads(path.read_text())
+        data.update(dict.fromkeys(fields))
+        path.write_text(json.dumps(data))
+
+    errors = break_it(dataset, null_the_notation_fields)
+
+    assert errors.count == 0, messages(errors)
 
 
 def test_a_layout_pointing_at_a_missing_image_is_reported(dataset: Path) -> None:

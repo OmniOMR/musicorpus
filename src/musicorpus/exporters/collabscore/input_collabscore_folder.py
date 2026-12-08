@@ -10,7 +10,8 @@ only these parts of it are read:
     │   └── C006_0.musicxml         the reference transcription of a score
     ├── iiif/
     │   └── C006_0_mnf.json         IIIF manifest: the images of the score's
-    │                               printed document, title pages included
+    │                               printed document, title pages included,
+    │                               and the library's record of the document
     ├── predicted/
     │   └── C006_0.musicxml         the CollabScore OMR system's own
     │                               transcription of the score
@@ -29,6 +30,7 @@ each of them holds. That is in `assets/pages.json`, see `PAGES_PATH`.
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -93,10 +95,48 @@ class InputPage:
     """The `number` of the first measure of each system of the page, in the
     MusicXML file of the score."""
 
+    label: str | None
+    """The label of the canvas in the manifest: the page number printed in
+    the edition, e.g. `2`, which is not `number`. `None` if there is none."""
+
     @property
     def name(self) -> str:
         """The MusiCorpus page folder name, e.g. `C006_0-p1`."""
         return f"{self.score_ref}-p{self.number}"
+
+
+@dataclass(frozen=True)
+class SourceDocument:
+    """The printed document a score is read from, as the library's record in
+    its IIIF manifest describes it. The values are the manifest's own, in
+    French."""
+
+    repository: str
+    """Who holds the copy that was digitised, e.g. `Bibliothèque nationale
+    de France` or `Ancien fonds du Conservatoire`."""
+
+    shelfmark: str
+    """The shelfmark, prefixed with where it applies, e.g. `Bibliothèque
+    nationale de France, département Musique, FOL-VM7-12663`."""
+
+    date: str
+    """The year of the edition, e.g. `1884`, or `186.` for the 1860s."""
+
+    composer: str
+    """e.g. `Saint-Saëns, Camille`. Not always Saint-Saëns: `C010_0` is
+    *God save the King*, by Henry Carey."""
+
+    composer_dates: str
+    """e.g. `1835-1921`."""
+
+    gallica_url: str
+    """The document on Gallica, e.g.
+    `https://gallica.bnf.fr/ark:/12148/bpt6k11620473`."""
+
+
+COMPOSER_PATTERN = re.compile(r"^(?P<name>.+) \((?P<dates>[^()]+)\)\.(?P<roles>.*)$")
+"""A creator of the manifest, e.g. `Saint-Saëns, Camille (1835-1921).
+Compositeur`, with the roles after the dates, separated by full stops."""
 
 
 @dataclass(frozen=True)
@@ -119,6 +159,9 @@ class InputScore:
     dmos_json_path: Path
     """The CollabScore OMR system's raw output: for each page it recognised,
     the image it read and the systems and measures it found there."""
+
+    source: SourceDocument
+    """The printed document the score is read from."""
 
     pages: list[InputPage] = field(default_factory=list)
     """The pages of music, in order."""
@@ -156,6 +199,7 @@ class InputCollabScoreFolder:
                 self.scores_without_transcription.append(ref)
                 continue
             score_pages = pages_json[ref]
+            manifest = json.loads((folder / "iiif" / f"{ref}_mnf.json").read_text("utf-8"))
             self.scores.append(
                 InputScore(
                     ref=ref,
@@ -163,7 +207,8 @@ class InputCollabScoreFolder:
                     musicxml_path=musicxml_path,
                     predicted_musicxml_path=folder / "predicted" / f"{ref}.musicxml",
                     dmos_json_path=folder / "dmos" / f"{ref}.json",
-                    pages=self._load_pages(ref, score_pages["pages"]),
+                    source=_load_source(ref, manifest),
+                    pages=_load_pages(ref, manifest, score_pages["pages"]),
                 )
             )
 
@@ -178,29 +223,70 @@ class InputCollabScoreFolder:
     def all_pages(self) -> list[InputPage]:
         return [page for score in self.scores for page in score.pages]
 
-    def _load_pages(self, ref: str, pages: list[dict]) -> list[InputPage]:
-        manifest = json.loads((self.folder / "iiif" / f"{ref}_mnf.json").read_text("utf-8"))
 
-        canvases: dict[str, dict] = {}
-        for canvas in manifest["items"]:
-            # canvas ids end in `/f2/canvas`
-            canvas_id = str(canvas["id"]).rstrip("/").split("/")[-2]
-            canvases[canvas_id] = canvas
+def _load_pages(ref: str, manifest: dict, pages: list[dict]) -> list[InputPage]:
+    canvases: dict[str, dict] = {}
+    for canvas in manifest["items"]:
+        # canvas ids end in `/f2/canvas`
+        canvas_id = str(canvas["id"]).rstrip("/").split("/")[-2]
+        canvases[canvas_id] = canvas
 
-        input_pages: list[InputPage] = []
-        for number, page in enumerate(pages, start=1):
-            canvas = canvases[str(page["canvas"])]
-            image = canvas["items"][0]["items"][0]["body"]
-            image_service = str(image["service"][0]["id"])
-            input_pages.append(
-                InputPage(
-                    score_ref=ref,
-                    number=number,
-                    canvas_id=str(page["canvas"]),
-                    canvas_width=int(canvas["width"]),
-                    canvas_height=int(canvas["height"]),
-                    image_url=f"{image_service}/full/max/0/default.jpg",
-                    system_starts=[str(n) for n in page["systems"]],
-                )
+    input_pages: list[InputPage] = []
+    for number, page in enumerate(pages, start=1):
+        canvas = canvases[str(page["canvas"])]
+        image = canvas["items"][0]["items"][0]["body"]
+        image_service = str(image["service"][0]["id"])
+        input_pages.append(
+            InputPage(
+                score_ref=ref,
+                number=number,
+                canvas_id=str(page["canvas"]),
+                canvas_width=int(canvas["width"]),
+                canvas_height=int(canvas["height"]),
+                image_url=f"{image_service}/full/max/0/default.jpg",
+                system_starts=[str(n) for n in page["systems"]],
+                label=_first_value(canvas.get("label")),
             )
-        return input_pages
+        )
+    return input_pages
+
+
+def _load_source(ref: str, manifest: dict) -> SourceDocument:
+    """The library's record of the document, from the manifest's `metadata`,
+    whose entries are labelled in English and valued in French."""
+    record: dict[str, list[str]] = {}
+    for entry in manifest["metadata"]:
+        label = _first_value(entry["label"], prefer="en")
+        record[str(label)] = [str(v) for values in entry["value"].values() for v in values]
+
+    def single(label: str) -> str:
+        values = record.get(label, [])
+        if len(values) != 1:
+            raise Exception(f"{ref}: the manifest has {len(values)} values of {label!r}")
+        return values[0]
+
+    composers = []
+    for creator in record.get("Creator", []):
+        match = COMPOSER_PATTERN.match(creator)
+        if match is not None and "Compositeur" in match.group("roles"):
+            composers.append(match)
+    if len(composers) != 1:
+        raise Exception(f"{ref}: the manifest names {len(composers)} composers")
+
+    return SourceDocument(
+        repository=single("Repository"),
+        shelfmark=single("Shelfmark"),
+        date=single("Date"),
+        composer=composers[0].group("name"),
+        composer_dates=composers[0].group("dates"),
+        gallica_url=single("Images source"),
+    )
+
+
+def _first_value(language_map: dict | None, prefer: str | None = None) -> str | None:
+    """The first value of a IIIF language map, e.g. `{"none": ["2"]}`, in
+    the `prefer`red language where there is one."""
+    if not language_map:
+        return None
+    values = language_map.get(prefer) or next(iter(language_map.values()))
+    return str(values[0]) if values else None

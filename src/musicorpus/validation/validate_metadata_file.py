@@ -59,13 +59,13 @@ def validate_metadata_file(dataset_path: Path, metadata_file: Path, errors: Erro
     _check_field_type("author", [str, None, False])
     _check_field_type("author_date", [str, None, False])
     _check_field_type("genre_form", [str, None])
-    _check_field_type("notation", [str])
+    _check_field_type("notation", [str, None])
     _check_field_type("notation_detailed", [str, None])
-    _check_field_type("production", [str])
+    _check_field_type("production", [str, None])
     _check_field_type("production_detailed", [str, None])
-    _check_field_type("notation_complexity", [str])
-    _check_field_type("clarity", [str])
-    _check_field_type("systems", [str])
+    _check_field_type("notation_complexity", [str, None])
+    _check_field_type("clarity", [str, None])
+    _check_field_type("systems", [str, None])
 
     # === check field values ===
 
@@ -86,11 +86,13 @@ def validate_metadata_file(dataset_path: Path, metadata_file: Path, errors: Erro
         "file_name",
         [(metadata_file.parent / "image.jpg").relative_to(dataset_path.parent).as_posix()],
     )
-    _check_field_value("notation", get_args(NotationType))
-    _check_field_value("production", get_args(ProductionType))
-    _check_field_value("notation_complexity", get_args(NotationComplexity))
-    _check_field_value("clarity", get_args(NotationClarity))
-    _check_field_value("systems", get_args(SystemsComposition))
+    # the specification asks for `null` in each of these where the value is
+    # not specified, so `None` is a value of every vocabulary
+    _check_field_value("notation", (*get_args(NotationType), None))
+    _check_field_value("production", (*get_args(ProductionType), None))
+    _check_field_value("notation_complexity", (*get_args(NotationComplexity), None))
+    _check_field_value("clarity", (*get_args(NotationClarity), None))
+    _check_field_value("systems", (*get_args(SystemsComposition), None))
 
     # === try parsing the file ===
 

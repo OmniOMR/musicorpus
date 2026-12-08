@@ -56,7 +56,8 @@ UFAL.CollabScore/ 📚
 │
 └── C006_0-p1/ 📜
     ├── image.jpg 🖼️
-    └── transcription.musicxml 📄
+    ├── transcription.musicxml 📄
+    └── metadata.json 🏛️
 ```
 
 **Page names** are `{score}-p{page}`, out of the dataset's score identifier and the number of the page among the score's pages of music. `p1` is usually the second image of the Gallica document, after the title page.
@@ -66,6 +67,8 @@ UFAL.CollabScore/ 📚
 **`image.jpg`** is the full image the Gallica IIIF image service serves for the page, `.../full/max/0/default.jpg`, written as it arrives. The server serves half the resolution of the digitisation, about 2300 by 3100 pixels.
 
 **`transcription.musicxml`** is the page cut out of the score's MusicXML transcription, with the attributes in force at the start of the page restated on its first measure, and with the system breaks of the edition. The notes are as the dataset has them.
+
+**`metadata.json`** fills in what the sources state, and leaves the rest `null`. `title_description` is the dataset's identifier of the score followed by its title as the dataset lists it, e.g. `C006_0 [Dans les coins bleus]`, which is how the CollabScore OMR paper names the scores in its table of results. It is what tells which score a page is of, and pages can be grouped by it to compare with results reported per score. The holding institution, shelfmark, date of the edition and composer are the library's, from the record in the score's IIIF manifest: 15 scores are held by the Bibliothèque nationale de France (RISM `F-Pn`), 4 of them in the *Ancien fonds du Conservatoire*, which stays in the shelfmark, and 6 by the Médiathèque Hector Berlioz of the Paris Conservatoire (`CNSMDP`, with no RISM siglum given); the BnF digitised all of them. The composer is Saint-Saëns but for `C010_0`, *God save the King*, by Henry Carey. `page_number` is the page number printed in the edition, `link` the page on Gallica, and the notation is printed CWMN. Nobody has judged the clarity, the notation complexity or the kind of systems of the pages, and their physical size and resolution are not recorded, so those fields are `null`.
 
 There is no `layout.json`. The dataset's later commits annotate the regions of systems and measures, but with errors that leave nearly a third of the pages without a usable layout.
 

@@ -32,7 +32,8 @@ UFAL.CollabScore/ 📚
 │
 └── C006_0-p1/ 📜
     ├── image.jpg 🖼️
-    └── transcription.musicxml 📄
+    ├── transcription.musicxml 📄
+    └── metadata.json 🏛️
 ```
 
 **Page names** are `{score}-p{page}`, where `{score}` is the dataset's identifier of the score, e.g. `C006_0`, and `{page}` is the 1-based number of the page among the pages of music of that score, as the dataset numbers them. The first page of music is usually not the first page of the printed document, which opens with a title page: `C006_0-p1` is the second image of its Gallica document.
@@ -45,6 +46,8 @@ UFAL.CollabScore/ 📚
 - The system breaks are those of the edition, see below, encoded with `<print new-system="yes">` and declared in `identification/encoding`.
 - The `<credit>` texts (titles and the like) are dropped: they are positioned on the score editor's first page.
 - Ties, slurs and other spanners that cross a page boundary are cut, as they are on paper.
+
+**`metadata.json`** fills in what the sources state, and leaves the rest `null`. `title_description` is the dataset's identifier of the score followed by its title as the dataset lists it, e.g. `C006_0 [Dans les coins bleus]`, which is how the CollabScore OMR paper names the scores in its table of results. It is what tells which score a page is of, and pages can be grouped by it to compare with results reported per score. The holding institution, shelfmark, date of the edition and composer are the library's, from the record in the score's IIIF manifest: 15 scores are held by the Bibliothèque nationale de France (RISM `F-Pn`), 4 of them in the *Ancien fonds du Conservatoire*, which stays in the shelfmark, and 6 by the Médiathèque Hector Berlioz of the Paris Conservatoire (`CNSMDP`, with no RISM siglum given); the BnF digitised all of them. The composer is Saint-Saëns but for `C010_0`, *God save the King*, by Henry Carey. `page_number` is the page number printed in the edition, `link` the page on Gallica, and the notation is printed CWMN. Nobody has judged the clarity, the notation complexity or the kind of systems of the pages, and their physical size and resolution are not recorded, so those fields are `null`.
 
 The transcriptions are the dataset's, errors included. One that bears on the page cut: the transcription of `C455_0` ends with an empty measure the edition does not have, which is on its last page, `C455_0-p12`.
 

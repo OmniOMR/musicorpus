@@ -1,4 +1,4 @@
-"""Writes the folder of every page: image and transcription."""
+"""Writes the folder of every page: image, transcription and metadata."""
 
 import traceback
 import xml.etree.ElementTree as ET
@@ -9,6 +9,7 @@ import tqdm
 from lmx.musicxml.io.write_musicxml_tree_to_file import write_musicxml_tree_to_file
 
 from ...error_bag import ErrorBag
+from .build_page_metadata import build_page_metadata
 from .download_page_image import download_page_image
 from .input_collabscore_folder import SCORES_LEFT_OUT, InputCollabScoreFolder, InputScore
 from .slice_page_musicxml import locate_pages, slice_page_musicxml
@@ -66,6 +67,7 @@ def _export_score(
 
     for page, cut in zip(score.pages, cuts, strict=True):
         try:
+            metadata = build_page_metadata(output_folder.name, score, page)
             # the image first: a page whose image cannot be had is not
             # exported at all, rather than as a transcription of nothing
             image_bytes = download_page_image(page, image_cache)
@@ -77,6 +79,7 @@ def _export_score(
                 musicxml_tree=slice_page_musicxml(musicxml_root, cut),
                 pretty=True,
             )
+            metadata.write_to_file(page_folder / "metadata.json")
             summary.pages += 1
         except Exception:
             errors.add_error(page.name, "The page failed to export:\n" + traceback.format_exc())
