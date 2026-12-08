@@ -112,8 +112,9 @@ def _declare_explicit_breaks(root: ET.Element) -> None:
 
     Three source files (`C009_0`, `C013_0`, `C024_0`) declare that they are
     not, though they encode every break. Either way, the page file holds the
-    breaks of `assets/pages.json`, the edition's, so the declaration is true
-    of it.
+    system breaks of its `PageCut` — the edition's from `assets/pages.json`
+    for a reference transcription, the system's own for a prediction — so the
+    declaration is true of it.
     """
     identification = root.find("identification")
     if identification is None:

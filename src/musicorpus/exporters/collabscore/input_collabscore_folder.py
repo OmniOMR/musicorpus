@@ -8,12 +8,20 @@ only these parts of it are read:
     ├── dataset.json                the list of scores, with their titles
     ├── ground_truth/
     │   └── C006_0.musicxml         the reference transcription of a score
-    └── iiif/
-        └── C006_0_mnf.json         IIIF manifest: the images of the score's
-                                    printed document, title pages included
+    ├── iiif/
+    │   └── C006_0_mnf.json         IIIF manifest: the images of the score's
+    │                               printed document, title pages included
+    ├── predicted/
+    │   └── C006_0.musicxml         the CollabScore OMR system's own
+    │                               transcription of the score
+    └── dmos/
+        └── C006_0.json             the same system's raw output, page by page
 
 A score is one piece, spread over several pages. The page images are not in
 the repository: they are downloaded from the IIIF image server of Gallica.
+
+`predicted/` and `dmos/` are read only to export the reference predictions,
+see `export_reference_predictions.py`.
 
 What the repository does not say, at the commit the export is made from, is
 which images are pages of music, and which measures of the transcription
@@ -104,6 +112,14 @@ class InputScore:
     musicxml_path: Path
     """The reference transcription of the whole score."""
 
+    predicted_musicxml_path: Path
+    """The CollabScore OMR system's transcription of the whole score, the
+    one its paper evaluates. It has the page breaks of the edition."""
+
+    dmos_json_path: Path
+    """The CollabScore OMR system's raw output: for each page it recognised,
+    the image it read and the systems and measures it found there."""
+
     pages: list[InputPage] = field(default_factory=list)
     """The pages of music, in order."""
 
@@ -145,6 +161,8 @@ class InputCollabScoreFolder:
                     ref=ref,
                     title=str(opus["title"]).strip(),
                     musicxml_path=musicxml_path,
+                    predicted_musicxml_path=folder / "predicted" / f"{ref}.musicxml",
+                    dmos_json_path=folder / "dmos" / f"{ref}.json",
                     pages=self._load_pages(ref, score_pages["pages"]),
                 )
             )

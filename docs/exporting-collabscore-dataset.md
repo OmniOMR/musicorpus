@@ -82,3 +82,34 @@ Four of the 25 scores the dataset lists are left out:
 The repository does not say, at this commit, which images are pages of music, nor which measures each of them holds. The MusicXML files have page and system breaks, but not all of them are the edition's. The files were exported from Finale and Sibelius in 2023, and the ten the authors corrected in February 2026 were re-saved from MuseScore, which wrote its own layout: where a system of the edition did not fit on its page, it wrapped the last measure onto a system or a page of its own. `C452_0` has 28 pages in its file and 15 in print.
 
 So the division into pages is recorded with the exporter, in `exporters/collabscore/assets/pages.json`: for each page, its image in the score's IIIF manifest, and the numbers of the measures that start its systems. It was settled from the MusicXML breaks and the IIIF annotations of the dataset's commit `ef30b95`, whose transcriptions are those of `f40a3e1` and which annotates the images with their measures. A break was taken where both put it. Where they disagree, the bars were counted in the images. For `C307_0`, which MuseScore laid out anew altogether, the annotations were compared with the layout the authors later corrected by hand.
+
+
+## The CollabScore OMR system's predictions
+
+The repository also holds the output of the authors' own OMR system, in `predicted/`: one MusicXML file per score, the files the OMR paper evaluates in its *Our OMR* columns. The same command exports them, cut into the pages of the dataset, as a [Musibench](https://github.com/OmniOMR/musibench) prediction, so that other systems can be compared with it on the same pages:
+
+```bash
+musicorpus export collabscore \
+  --collabscore collabscore-dataset \
+  --reference-predictions musibench/predictions/collabscore-omr-2026-02-19__UFAL.CollabScore__Page__2026-02-19-170000
+```
+
+`--reference-predictions` takes the place of `--output`, and the folder may be called anything. `--force` overwrites it; `--image-cache` and `--skip-specification-pdf` do not apply. No network connection is needed.
+
+```
+collabscore-omr-2026-02-19__UFAL.CollabScore__Page__2026-02-19-170000/
+├── prediction.json
+└── pages/
+    └── C006_0-p1/
+        └── transcription.musicxml 📄
+```
+
+Export it into the `predictions/` folder of a Musibench workspace, beside a `datasets/UFAL.CollabScore`, and `musibench evaluate` takes it as it is. The folder name above is the one Musibench gives its own predictions; any name works.
+
+`pages/` holds a page folder for every page of the dataset, named as in the dataset, with nothing but the prediction in it. `prediction.json` is the manifest of a prediction made outside Musibench (`"runner": "external"`), of the `Page` level of the test split, with `transcription.musicxml` as the only output. The model is called `collabscore-omr-2026-02-19`, and the prediction is dated when the system made it, which the repository records to the hour, not when the export ran. A `source` field, which Musibench ignores, names the repository, commit and folder the predictions come from.
+
+The predictions are cut at their own page and system breaks, not at those of `pages.json`: their measures are not the reference's, since the system misses some. The page breaks are the edition's, because the system reads a score one image at a time. Its raw output in `dmos/` names the image of every page it read, and the export checks that each predicted page was read from the image of the dataset page it is written to, with the systems and measures recognised there. Each page is then sliced as the reference is, with the attributes in force at its start restated on its first measure. A key or clef the system got wrong on an earlier page is carried into the restated attributes, just as it carried them on when reading.
+
+The paper evaluates whole scores, and 23 of them; the export holds 21 scores, cut into pages. Page-level numbers are therefore close to the paper's, but not the same numbers.
+
+PhotoScore's predictions, the paper's other column, are in the repository as well, in `photoscore/`, but are not exported: they have no page breaks, and their system breaks are PhotoScore's own layout, so there is nothing to cut them at.

@@ -48,7 +48,7 @@ def export_collabscore(
     now = datetime.now()
     assets_folder = Path(__file__).parent / "assets"
 
-    _check_commit(input_folder)
+    check_commit(input_folder)
     collabscore = InputCollabScoreFolder(folder=input_folder)
 
     # === root ===
@@ -104,7 +104,7 @@ def export_collabscore(
     errors.write_report_if_any_errors(file_path=output_folder / "ERRORS.txt")
 
 
-def _check_commit(input_folder: Path) -> None:
+def check_commit(input_folder: Path) -> None:
     """Refuses a checkout of another commit than the one the export is made
     for: its scores would be cut by page breaks checked for this one."""
     try:
